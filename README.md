@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Job Agent
 
-## Getting Started
+A personal job-application agent. Upload a resume, confirm the extracted profile, pick where and what to search, then review and approve applications that are sent from your own Gmail or submitted through online forms. Every result is tracked with the evidence for it.
 
-First, run the development server:
+**Upload resume → analyse profile → set preferences → discover jobs → review → send emails / submit forms → verify → track**
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx playwright install chromium     # browser used for application forms
+cp .env.example .env.local          # then fill it in (docs/INTEGRATIONS.md)
+npm run db:migrate                  # applies the schema to your Supabase project
+npm run dev                         # web app on :3000 plus the background worker
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. Until the required services are configured it shows a setup page listing what is missing.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Two processes make up the app, and `npm run dev` starts both. The web app handles the UI and queues work; the **worker** does discovery, sends email and drives forms. Searches and batches stay "queued" if the worker is not running.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Web app and background worker together |
+| `npm run worker` | Background worker only |
+| `npm run dev:web` | Web app only |
+| `npm run db:migrate` | Apply `supabase/migrations` (needs `DATABASE_URL`) |
+| `npm test` | Test suite (uses in-process Postgres and local fixture pages; contacts no external service) |
+| `npm run typecheck` / `npm run lint` / `npm run build` | Checks |
+| `npm run check:source -- <url or feed>` | Read one job source and summarise what it returns |
+| `npm run check:form -- <url>` | Read what an application form asks for, without filling or submitting it |
 
-To learn more about Next.js, take a look at the following resources:
+## Documentation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): setting up Supabase, the AI provider, Gmail and job sources
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it fits together, and deployment
+- [docs/SECURITY.md](docs/SECURITY.md): what protects your data, and the known limits
+- [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md): what is built, what has and has not been verified against real services
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## What it will not do
 
-## Deploy on Vercel
+- Invent profile details, job listings, recipients or results. Missing information stays missing.
+- Send or submit anything without a batch you approved and started.
+- Report an application as sent or submitted without confirmation from Gmail or the employer's site.
+- Retry an attempt whose outcome is unknown. You decide what happened.
+- Answer work-authorization, sponsorship, legal or demographic questions for you.
+- Try to get past a CAPTCHA, a login wall or bot protection.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Before real use
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+No real email was sent and no real application was submitted while this was built: those paths are tested against a mocked Gmail API and local form pages. Send one email to an address you control and watch one real form submission before approving a large batch. See the status notes in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).

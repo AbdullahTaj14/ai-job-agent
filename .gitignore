@@ -32,9 +32,17 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
+
+# claude code personal settings
+.claude/settings.local.json
+
+# local worker artifacts
+/.worker/
+/test-results/
 
 # typescript
 *.tsbuildinfo
