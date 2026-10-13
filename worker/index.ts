@@ -41,7 +41,8 @@ async function getBrowser(): Promise<Browser> {
     const existing = await browserPromise.catch(() => null);
     if (existing?.isConnected()) return existing;
   }
-  browserPromise = chromium.launch({ headless: process.env.WORKER_HEADLESS !== "false" });
+  // In a container /dev/shm is tiny, which crashes Chromium on larger pages unless it uses /tmp instead.
+  browserPromise = chromium.launch({ headless: process.env.WORKER_HEADLESS !== "false", args: process.platform === "linux" ? ["--disable-dev-shm-usage"] : [] });
   return browserPromise;
 }
 
@@ -141,6 +142,16 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
     stopping = true;
   });
 }
+
+// A failed background promise is logged, not fatal: every loop already retries on its own.
+process.on("unhandledRejection", (reason) => {
+  log.error("worker.unhandled_rejection", { error: reason instanceof Error ? reason : new Error(String(reason)) });
+});
+// After an uncaught exception the process state cannot be trusted: stop, and let the supervisor start a fresh worker.
+process.on("uncaughtException", (err) => {
+  log.error("worker.uncaught_exception", { error: err });
+  process.exit(1);
+});
 
 main().catch((err) => {
   log.error("worker.fatal", { error: err as Error });

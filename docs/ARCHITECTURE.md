@@ -132,7 +132,7 @@ The web app runs anywhere Next.js does. The worker needs a long-lived process wi
 
 1. **Supabase**: create a project, apply migrations (`npm run db:migrate`).
 2. **Web**: deploy to a Node host or Vercel. Set every variable from `.env.example` except `DATABASE_URL`. Set `APP_URL` to the public origin and register `${APP_URL}/api/integrations/gmail/callback` with Google.
-3. **Worker**: run `npm run worker` on a VM or container (Fly.io, Railway, Render, a VPS). It needs the same Supabase, encryption, Google and AI variables, plus `npx playwright install --with-deps chromium`. Run **exactly one** instance.
+3. **Worker**: run `npm run worker` on a VM or container (Fly.io, Railway, Render, a VPS). It needs the same Supabase, encryption, Google and AI variables, plus `npx playwright install --with-deps chromium`. Run **exactly one** instance. `Dockerfile.worker` builds an image that does all of this (`docker build -f Dockerfile.worker -t job-agent-worker .`), and `railway.json` points Railway at it. The image has not been built or run during development, so check the first deploy's logs for `worker.started`.
 
 Both processes must share the same `TOKEN_ENCRYPTION_KEY`, or the worker cannot decrypt Gmail tokens.
 

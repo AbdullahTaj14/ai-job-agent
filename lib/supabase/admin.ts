@@ -3,6 +3,7 @@ import { createClient as createSupabaseClient, type SupabaseClient } from "@supa
 import { env } from "@/lib/env";
 
 let cached: SupabaseClient | null = null;
+const REQUEST_TIMEOUT_MS = 60_000;
 
 /**
  * Service-role client. Bypasses row-level security, so it is only used by the
@@ -18,6 +19,9 @@ export function createAdminClient(): SupabaseClient {
   }
   cached = createSupabaseClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    // A request left hanging (for example on a connection that died while the computer slept)
+    // must fail so the caller can try again, rather than stall the worker for good.
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS) }) },
   });
   return cached;
 }

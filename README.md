@@ -23,7 +23,7 @@ Two processes make up the app, and `npm run dev` starts both. The web app handle
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Web app and background worker together |
-| `npm run worker` | Background worker only |
+| `npm run worker` | Background worker only. It is restarted automatically if it dies; the reason is written to `.worker/crashes.log` |
 | `npm run dev:web` | Web app only |
 | `npm run db:migrate` | Apply `supabase/migrations` (needs `DATABASE_URL`) |
 | `npm test` | Test suite (uses in-process Postgres and local fixture pages; contacts no external service) |

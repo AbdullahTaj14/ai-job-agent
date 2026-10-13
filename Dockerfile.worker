@@ -1,0 +1,18 @@
+# The background worker: job discovery, the email queue and browser form runs.
+# The website is deployed separately (for example on Vercel). Run exactly one worker.
+#
+#   docker build -f Dockerfile.worker -t job-agent-worker .
+#   docker run --env-file .env.local job-agent-worker
+FROM node:24-bookworm-slim
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+# tsx runs the worker and is a dev dependency, so dev dependencies are installed too.
+# Chromium is installed for the Playwright version in the lockfile, with the system libraries it needs.
+RUN npm ci --include=dev && npx playwright install --with-deps chromium && npm cache clean --force
+
+COPY . .
+
+ENV NODE_ENV=production
+CMD ["npm", "run", "worker"]
