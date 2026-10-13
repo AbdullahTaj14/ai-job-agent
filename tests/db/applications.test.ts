@@ -261,3 +261,44 @@ describe("moving an email application to a form", () => {
     await expect(convert(app.id, other)).rejects.toThrow(/APPLICATION_NOT_FOUND/);
   });
 });
+
+describe("trash", () => {
+  const withdraw = (id: string) => asUser(db, user, (q) => q("select public.set_application_status($1, 'withdrawn')", [id]));
+  const restore = (id: string, as = user) => asUser(db, as, (q) => q<{ status: string }>("select * from public.restore_application($1)", [id]));
+
+  it("restores an application that was withdrawn before anything was sent", async () => {
+    const { jobId } = await seedJobForUser(db, user);
+    const app = await createApp(jobId);
+    await withdraw(app.id);
+    expect((await restore(app.id))[0].status).toBe("needs_review");
+    // Only something in Trash can be restored.
+    await expect(restore(app.id)).rejects.toThrow(/NOT_RESTORABLE: application is needs_review/);
+  });
+
+  it("does not restore an application that already reached the employer", async () => {
+    const { jobId } = await seedJobForUser(db, user);
+    const app = await createApp(jobId);
+    await setStatus(app.id, "ready_to_apply");
+    await setStatus(app.id, "queued");
+    await setStatus(app.id, "sending");
+    await setStatus(app.id, "email_sent", ", confirmation_status = 'provider_confirmed', submitted_at = now()");
+    await withdraw(app.id);
+    await expect(restore(app.id)).rejects.toThrow(/already sent/);
+  });
+
+  it("does not restore over a newer application for the same job", async () => {
+    const { jobId } = await seedJobForUser(db, user);
+    const first = await createApp(jobId);
+    await withdraw(first.id);
+    await createApp(jobId, "email", true);
+    await expect(restore(first.id)).rejects.toThrow(/newer application/);
+  });
+
+  it("cannot be used on another person's application", async () => {
+    const other = await createUser(db, "trash-other@example.test");
+    const { jobId } = await seedJobForUser(db, user);
+    const app = await createApp(jobId);
+    await withdraw(app.id);
+    await expect(restore(app.id, other)).rejects.toThrow(/APPLICATION_NOT_FOUND/);
+  });
+});

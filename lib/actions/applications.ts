@@ -153,6 +153,16 @@ export async function setApplicationStatus(applicationId: string, status: string
   return error ? fail(describeDbError(error.message)) : done("Status updated.");
 }
 
+/** Takes an application out of Trash, back to review. Only possible if nothing was ever sent for it. */
+export async function restoreApplication(applicationId: string): Promise<ActionResult> {
+  const ctx = await getContext();
+  if (!Id.safeParse(applicationId).success) return fail("Unknown application.");
+  const { data, error } = await ctx.supabase.rpc("restore_application", { p_application_id: applicationId });
+  if (error) return fail(describeDbError(error.message));
+  const method = (data as { method?: string } | null)?.method;
+  return done(`Restored. It is back under ${method === "form" ? "Form" : "Email"} Applications.`);
+}
+
 /** The user tells us what actually happened to an attempt whose result was unknown. */
 export async function resolveUnconfirmed(applicationId: string, resolution: "confirmed" | "not_submitted"): Promise<ActionResult> {
   const ctx = await getContext();

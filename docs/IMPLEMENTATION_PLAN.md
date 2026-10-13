@@ -2,7 +2,7 @@
 
 Status key: **Done** = implemented and covered by automated tests or a recorded check. **Built, unverified live** = implemented and tested against mocks or fixtures, but never run against the real service (no credentials were available during development). **Not built** = out of scope so far.
 
-Last full verification: 245 automated tests passing, `tsc`, `eslint` and `next build` clean.
+Last full verification: 249 automated tests passing, `tsc`, `eslint` and `next build` clean.
 
 ## Starting point (audit)
 
@@ -92,13 +92,14 @@ Unverified live: **no real application has been submitted.** Filling custom drop
 - [x] Duplicate prevention by constraint; deliberate re-apply override with warning
 - [x] Applied Jobs with evidence, history, manual statuses (interview, offer, hired, rejected, withdrawn), notes
 - [x] Unconfirmed results resolved by the user
+- [x] Trash: withdrawn applications leave the queues and Applied Jobs; one withdrawn before anything was sent can be restored
 - [x] Timezone-aware daily counters; pause, resume, emergency stop
 - [x] Dashboard computed from persisted records (all zeros on an empty account)
 - [x] Audit log
 
 ## Phase 7: Quality and deployment — Done
 
-- [x] 245 automated tests (resume, discovery, matching, AI providers, email, forms, outcomes, database security, applications, queue)
+- [x] 249 automated tests (resume, discovery, matching, AI providers, email, forms, outcomes, database security, applications, queue)
 - [x] Security review and `docs/SECURITY.md`
 - [x] Typecheck, lint and production build clean
 - [x] Deployment notes (in `docs/ARCHITECTURE.md`)

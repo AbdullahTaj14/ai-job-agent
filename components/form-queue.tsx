@@ -280,8 +280,8 @@ function FormEditor({ app, resumes, canGenerate, onClose }: { app: ApplicationVi
               I applied manually
             </ActionButton>
           ) : null}
-          <ActionButton variant="ghost" action={() => setApplicationStatus(app.id, "withdrawn")} confirm="Withdraw this application? It will not be submitted." onDone={(r) => r.ok && onClose()}>
-            Withdraw
+          <ActionButton variant="ghost" action={() => setApplicationStatus(app.id, "withdrawn")} confirm="Withdraw this application and move it to Trash? It will not be submitted." onDone={(r) => r.ok && onClose()}>
+            Move to Trash
           </ActionButton>
         </div>
       ) : null}

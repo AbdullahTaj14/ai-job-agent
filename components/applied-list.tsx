@@ -24,7 +24,7 @@ const FILTERS: { id: string; label: string; statuses: ApplicationStatus[] }[] = 
   { id: "applied", label: "Applied", statuses: ["email_sent", "submitted"] },
   { id: "interview", label: "Interview", statuses: ["interview"] },
   { id: "offer", label: "Offer", statuses: ["offer", "hired"] },
-  { id: "closed", label: "Closed", statuses: ["rejected", "withdrawn"] },
+  { id: "rejected", label: "Rejected", statuses: ["rejected"] },
 ];
 
 function Details({ app, events, links, gmailAccount, onClose }: { app: ApplicationView; events: AppliedEvent[]; links: SourceLink[]; gmailAccount: string | null; onClose: () => void }) {

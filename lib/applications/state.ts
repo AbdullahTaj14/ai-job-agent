@@ -48,7 +48,8 @@ export const TRANSITIONS: Record<ApplicationStatus, readonly ApplicationStatus[]
   submitted: ["interview", "rejected", "offer", "withdrawn"],
   interview: ["offer", "rejected", "withdrawn", "hired"],
   offer: ["hired", "rejected", "withdrawn"],
-  withdrawn: [],
+  // Only before anything was sent; the database checks that (restore_application).
+  withdrawn: ["needs_review"],
   rejected: [],
   hired: [],
 };
@@ -57,7 +58,7 @@ export function canTransition(from: ApplicationStatus, to: ApplicationStatus): b
   return TRANSITIONS[from].includes(to);
 }
 
-/** Confirmed as applied: these leave the active queues and live in Applied Jobs. */
+/** Confirmed as applied: these leave the active queues and live in Applied Jobs. Withdrawn ones live in Trash. */
 export const APPLIED_STATUSES: readonly ApplicationStatus[] = [
   "email_sent",
   "submitted",
@@ -65,7 +66,6 @@ export const APPLIED_STATUSES: readonly ApplicationStatus[] = [
   "offer",
   "hired",
   "rejected",
-  "withdrawn",
 ];
 
 /** Work the agent is doing right now; never re-queued automatically. */

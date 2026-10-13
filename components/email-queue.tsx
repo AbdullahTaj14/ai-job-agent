@@ -181,8 +181,8 @@ function EmailEditor({ app, resumes, onClose }: { app: ApplicationView; resumes:
                 Back to review
               </ActionButton>
             ) : null}
-            <ActionButton variant="ghost" action={() => setApplicationStatus(app.id, "withdrawn")} confirm="Withdraw this application? It will not be sent." onDone={(r) => r.ok && onClose()}>
-              Withdraw
+            <ActionButton variant="ghost" action={() => setApplicationStatus(app.id, "withdrawn")} confirm="Withdraw this application and move it to Trash? It will not be sent." onDone={(r) => r.ok && onClose()}>
+              Move to Trash
             </ActionButton>
             <ActionMessage result={ready.result} />
           </div>

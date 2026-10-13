@@ -90,6 +90,7 @@ export function describeDbError(message: string | undefined): string {
   if (m.includes("ITEM_NOT_RETRYABLE")) return "This item cannot be retried automatically. Resolve its status first.";
   if (m.includes("ITEM_NOT_EXCLUDABLE")) return "This item has already started.";
   if (m.includes("INVALID_STATUS_TRANSITION")) return "That status change is not allowed from the current status.";
+  if (m.includes("NOT_RESTORABLE:")) return m.slice(m.indexOf("NOT_RESTORABLE:") + 15).trim().replace(/^./, (c) => c.toUpperCase()) + ", so it cannot be restored.";
   if (m.includes("NOT_RESOLVABLE")) return "This application is not waiting for confirmation.";
   if (m.includes("EMPTY_BATCH")) return "Select at least one application.";
   return "The request could not be completed.";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, ClipboardCheck, FileText, History, LayoutDashboard, Mail, Search, Settings, Star, UserRound, type LucideIcon } from "lucide-react";
+import { Briefcase, ClipboardCheck, FileText, History, LayoutDashboard, Mail, Search, Settings, Star, Trash2, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "./ui";
@@ -28,6 +28,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
     items: [
       { href: "/applied", label: "Applied Jobs", icon: Briefcase },
       { href: "/email-history", label: "Email History", icon: History },
+      { href: "/trash", label: "Trash", icon: Trash2 },
     ],
   },
   {
