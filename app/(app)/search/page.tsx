@@ -27,7 +27,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
     <>
       <PageHeader
         title="Job Search"
-        description="Jobs discovered from your sources, ranked against your verified profile. Jobs you have already applied to are in Applied Jobs, not here."
+        description="Jobs discovered from your sources, ranked against your verified profile. Once you add a job to your applications it leaves this list; find it under Email Applications, Form Applications or Applied Jobs."
         actions={
           <nav aria-label="Result view" className="flex gap-1 text-sm">
             {[

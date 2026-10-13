@@ -178,10 +178,10 @@ export async function searchJobs(
   let q = ctx.supabase.from("job_feed").select(FEED_COLUMNS, { count: "exact" });
 
   if (filters.view === "active") {
-    // Applied and in-flight jobs live in Applied Jobs, not in new results.
-    q = q.eq("excluded", false).eq("applied_elsewhere", false).eq("is_applied_or_in_flight", false).eq("job_status", "open");
+    // A job with an application, at any stage, lives in the application lists and not in new results.
+    q = q.eq("excluded", false).eq("applied_elsewhere", false).is("application_id", null).eq("job_status", "open");
   } else if (filters.view === "saved") {
-    q = q.eq("saved", true).eq("excluded", false).eq("is_applied_or_in_flight", false);
+    q = q.eq("saved", true).eq("excluded", false).is("application_id", null);
   } else if (filters.view === "excluded") {
     q = q.eq("excluded", true);
   }

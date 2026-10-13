@@ -19,7 +19,7 @@ export default async function SavedPage({ searchParams }: PageProps<"/saved">) {
 
   return (
     <>
-      <PageHeader title="Saved Jobs" description="Jobs you set aside and have not applied to yet. Once applied, they move to Applied Jobs." />
+      <PageHeader title="Saved Jobs" description="Jobs you set aside and have not started an application for. Once you add one to your applications, it leaves this list." />
       <JobResults
         action="/saved"
         filters={filters}
