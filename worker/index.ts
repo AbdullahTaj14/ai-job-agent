@@ -24,7 +24,8 @@ import { handleFormItem, recoverStaleFormItems } from "./forms";
 const WORKER_ID = `worker-${randomUUID().slice(0, 8)}`;
 const IDLE_MS = 4000;
 const STALE_AFTER_MS = 15 * 60_000;
-const FORM_CONCURRENCY = Math.max(1, Math.min(4, Number(process.env.WORKER_FORM_CONCURRENCY ?? "2") || 2));
+// As many loops as the highest "Concurrent browser sessions" setting; the database enforces each person's own limit.
+const FORM_CONCURRENCY = Math.max(1, Math.min(4, Number(process.env.WORKER_FORM_CONCURRENCY ?? "4") || 4));
 
 let stopping = false;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
