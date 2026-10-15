@@ -29,6 +29,7 @@ export function JobResults({
   total,
   pages,
   empty,
+  timeZone,
 }: {
   action: string;
   view?: string;
@@ -38,10 +39,12 @@ export function JobResults({
   total: number;
   pages: number;
   empty: ReactNode;
+  /** The saved timezone that posting-date filters are counted in. */
+  timeZone: string;
 }) {
   return (
     <>
-      <SearchFilters filters={filters} action={action} view={view} />
+      <SearchFilters filters={filters} action={action} view={view} timeZone={timeZone} />
       <p className="mb-2 text-sm text-muted" aria-live="polite">
         {total === 0 ? "No jobs match these filters." : `${total.toLocaleString()} job${total === 1 ? "" : "s"}${pages > 1 ? ` · page ${filters.page} of ${pages}` : ""}`}
       </p>

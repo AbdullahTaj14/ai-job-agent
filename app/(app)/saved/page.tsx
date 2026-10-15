@@ -22,6 +22,7 @@ export default async function SavedPage({ searchParams }: PageProps<"/saved">) {
       <PageHeader title="Saved Jobs" description="Jobs you set aside and have not started an application for. Once you add one to your applications, it leaves this list." />
       <JobResults
         action="/saved"
+        timeZone={ctx.prefs.timezone}
         filters={filters}
         params={params}
         jobs={jobs}

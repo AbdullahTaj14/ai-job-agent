@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { setTimezone } from "@/lib/actions/settings";
 import type { JobFilters } from "@/lib/data";
 import { DATE_PRESETS } from "@/lib/jobs/dates";
 import { countryName } from "@/lib/locations/data";
+import { ActionMessage, useAction } from "./client";
 import { LocationPicker, type CityChoice } from "./location-picker";
 import { Button, Card, Field, Input, Select, buttonClass } from "./ui";
 
@@ -14,12 +16,36 @@ const CHECKS: { name: string; legend: string; options: [string, string][] }[] = 
   { name: "method", legend: "How to apply", options: [["email", "By email"], ["form", "Online form"], ["external", "Employer site"], ["unknown", "Not stated"]] },
 ];
 
+const noSubscription = () => () => {};
+const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+
+/**
+ * Posting dates are counted in the saved timezone. When this device is in a
+ * different one (the default is UTC), say so and offer to switch: otherwise
+ * "Today" starts at midnight somewhere else.
+ */
+function TimezoneHint({ timeZone }: { timeZone: string }) {
+  // The server cannot know the device's zone, so it renders nothing and the browser fills it in after hydration.
+  const device = useSyncExternalStore(noSubscription, deviceTimeZone, () => null);
+  const save = useAction();
+  if (!device || device === timeZone || save.result?.ok) return save.result?.ok ? <ActionMessage result={save.result} /> : null;
+  return (
+    <p className="flex flex-wrap items-center gap-2 text-xs text-warning">
+      Posting dates are counted in {timeZone}, so &quot;Today&quot; starts at midnight there. This device is on {device}.
+      <Button size="sm" disabled={save.pending} onClick={() => save.run(() => setTimezone(device))}>
+        Use {device}
+      </Button>
+      <ActionMessage result={save.result} />
+    </p>
+  );
+}
+
 /**
  * A plain GET form: every filter lives in the URL, so changing the date range
  * (or anything else) re-runs the search with all the other filters intact,
  * and results can be bookmarked or shared.
  */
-export function SearchFilters({ filters, action, view }: { filters: JobFilters; action: string; view?: string }) {
+export function SearchFilters({ filters, action, view, timeZone }: { filters: JobFilters; action: string; view?: string; timeZone: string }) {
   const [countries, setCountries] = useState(filters.countries);
   const [cities, setCities] = useState<CityChoice[]>(filters.cities);
   const [preset, setPreset] = useState(filters.date.preset);
@@ -78,6 +104,8 @@ export function SearchFilters({ filters, action, view }: { filters: JobFilters; 
             </Select>
           </Field>
         </div>
+
+        <TimezoneHint timeZone={timeZone} />
 
         {preset === "custom" ? (
           <div className="flex flex-wrap items-end gap-3">

@@ -50,7 +50,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
       <div className="mb-5">
         <DiscoveryPanel initialRun={run} canRun={!blockedReason} blockedReason={blockedReason} />
       </div>
-      <JobResults action="/search" view={view} filters={filters} params={params} jobs={jobs} total={total} pages={pages} empty={<NoJobsYet hasAnyJobs={(count ?? 0) > 0} />} />
+      <JobResults action="/search" view={view} timeZone={ctx.prefs.timezone} filters={filters} params={params} jobs={jobs} total={total} pages={pages} empty={<NoJobsYet hasAnyJobs={(count ?? 0) > 0} />} />
     </>
   );
 }

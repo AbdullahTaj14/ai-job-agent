@@ -388,3 +388,13 @@ export async function deleteAccount(confirmation: string): Promise<ActionResult>
   await ctx.supabase.auth.signOut();
   redirect("/login");
 }
+
+/** Sets only the timezone, used when the device's zone differs from the saved one. */
+export async function setTimezone(timeZone: string): Promise<ActionResult> {
+  const ctx = await getContext();
+  if (typeof timeZone !== "string" || !isValidTimeZone(timeZone)) return { ok: false, error: "Unknown timezone." };
+  const { error } = await ctx.supabase.from("job_preferences").update({ timezone: timeZone }).eq("user_id", ctx.user.id);
+  if (error) return { ok: false, error: "Could not save the timezone." };
+  refresh();
+  return { ok: true, message: `Dates now use ${timeZone}.` };
+}
