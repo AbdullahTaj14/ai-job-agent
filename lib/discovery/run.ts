@@ -123,7 +123,7 @@ export async function runDiscovery(run: DiscoveryRunRow, deps: DiscoveryDeps): P
     const dateFilter = parseDateFilter(prefs.date_filter);
     const presetDays: Record<string, number> = { today: 2, "3d": 3, "7d": 7, "14d": 14, "30d": 30 };
     const query: SearchQuery = {
-      keywords: searchKeywords(prefs, profile).slice(0, 6),
+      keywords: searchKeywords(prefs, profile).slice(0, 8),
       countries: prefs.target_countries,
       cities: prefs.target_cities.map((c) => ({ name: c.name, country: c.country })),
       remote: prefs.remote_only || prefs.work_modes.includes("remote"),

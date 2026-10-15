@@ -33,6 +33,10 @@ const FEED_DESCRIPTIONS: Record<string, string> = {
   himalayas: "Remote roles, searched by your role titles. Each listing says which countries it is open to.",
   hn_hiring: "The monthly Hacker News hiring thread: technology roles posted by the employers themselves, many with an address to apply to by email.",
   jobicy: "Remote roles, searched by your role titles.",
+  remoteok: "Remote roles across tech, design and marketing, with stated pay on many.",
+  weworkremotely: "Remote roles from the newest listings in every category.",
+  workingnomads: "Remote roles, the newest listings across development, design, support and marketing.",
+  themuse: "A large US-focused board of on-site and remote roles, read by the job categories your role titles fit.",
   remotive: "Remote roles worldwide. Polled at most every few hours, as their terms ask.",
   arbeitnow: "Mostly Germany and wider Europe.",
 };

@@ -11,7 +11,7 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
 
 /** Keeps keyword searches bounded: a few terms, a few pages, never an open-ended crawl. */
-const MAX_KEYWORDS = 4;
+const MAX_KEYWORDS = 6;
 
 // ---------------------------------------------------------------------------
 // Adzuna (authorised API, key required). Country-scoped search.
@@ -201,13 +201,13 @@ export const himalayas: JobSourceAdapter = {
   unavailableReason: () => null,
 
   async discoverJobs(ctx) {
-    const keywords = ctx.query.keywords.slice(0, 3);
+    const keywords = ctx.query.keywords.slice(0, 6);
     if (keywords.length === 0) return { jobs: [], complete: false, notes: ["No role keywords to search for."] };
 
     const raws: RawJob[] = [];
     const seen = new Set<string>();
     for (const keyword of keywords) {
-      for (let page = 1; page <= 2; page++) {
+      for (let page = 1; page <= 3; page++) {
         const params = new URLSearchParams({ q: keyword, page: String(page) });
         const data = obj(await ctx.http.json(`https://himalayas.app/jobs/api/search?${params}`, { minIntervalMs: 2000 }));
         const rows = arr(data.jobs);
@@ -263,7 +263,7 @@ export const jobicy: JobSourceAdapter = {
   unavailableReason: () => null,
 
   async discoverJobs(ctx) {
-    const keywords = ctx.query.keywords.slice(0, 2);
+    const keywords = ctx.query.keywords.slice(0, 5);
     if (keywords.length === 0) return { jobs: [], complete: false, notes: ["No role keywords to search for."] };
 
     const raws: RawJob[] = [];
@@ -316,7 +316,7 @@ export const arbeitnow: JobSourceAdapter = {
 
   async discoverJobs(ctx) {
     const raws: RawJob[] = [];
-    for (let page = 1; page <= 3; page++) {
+    for (let page = 1; page <= 6; page++) {
       const data = obj(await ctx.http.json(`https://www.arbeitnow.com/api/job-board-api?page=${page}`));
       const rows = arr(data.data);
       for (const item of rows) {

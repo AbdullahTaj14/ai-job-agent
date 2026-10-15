@@ -100,7 +100,7 @@ Without `gmail.metadata`, an uncertain send cannot be checked automatically; it 
 
 ## 5. Job sources
 
-Every account starts with the built-in feeds switched on, so a search works as soon as the profile is confirmed: **Himalayas**, **Remotive** and **Jobicy** (remote roles), **Arbeitnow** (mostly Germany and wider Europe), and the monthly **Hacker News "Who is hiring"** thread (technology roles posted by the employers themselves). They are searched with the role titles from your resume and preferences. Turn any of them off in **Settings → Job sources**.
+Every account starts with the built-in feeds switched on, so a search works as soon as the profile is confirmed: **Himalayas**, **Remote OK**, **We Work Remotely**, **Working Nomads**, **Remotive** and **Jobicy** (remote roles), **The Muse** (a large, mostly US board, read by the job categories your role titles fit; its listings can be months old, so the posting-date filter matters there), **Arbeitnow** (mostly Germany and wider Europe), and the monthly **Hacker News "Who is hiring"** thread (technology roles posted by the employers themselves). They are searched with the role titles from your resume and preferences, plus the first skills your resume leads with (for example React or Shopify), so jobs titled by technology are found too. Turn any of them off in **Settings → Job sources**.
 
 These feeds are almost entirely remote roles. For on-site and hybrid jobs in particular cities, add the free keys for **Adzuna** and **Jooble** below, and the career pages of companies you want (**Greenhouse**, **Lever**, **Ashby** boards or any careers page) in **Settings → Job sources**.
 

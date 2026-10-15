@@ -5,6 +5,7 @@ import { HttpClient, assertPublicHttpUrl } from "@/lib/jobs/http";
 import { jobColumns, planIngest, withoutRoute, type StoredJobRef } from "@/lib/jobs/ingest";
 import { buildJob } from "@/lib/jobs/normalize";
 import { resolveApplicationRoute } from "@/lib/jobs/resolve-apply";
+import { museCategories, parseWeWorkRemotely, remoteok, topicTags } from "@/lib/jobs/sources/boards";
 import { getAdapter, parseSourceInput } from "@/lib/jobs/sources";
 import { detectAtsReference, extractJobPostings } from "@/lib/jobs/sources/career-page";
 import { parseHiringComment } from "@/lib/jobs/sources/hn-hiring";
@@ -638,5 +639,49 @@ describe("finding the employer's application page behind a job-board link", () =
     expect((await resolveApplicationRoute({ ...listing, source: "remotive", source_url: "https://remotive.com/remote-jobs/x-1" }, http)).outcome).toBe("unavailable");
     expect((await resolveApplicationRoute({ ...listing, source_url: "https://evil.test/jobs/1" }, http)).outcome).toBe("unavailable");
     expect(calls).toEqual([]);
+  });
+});
+
+describe("more public job boards", () => {
+  it("turns role titles and skills into single-word topic tags", () => {
+    expect(topicTags(["Frontend Developer", "Shopify Developer", "React.js", "Web Developer", "Next.js"], 3)).toEqual(["frontend", "shopify", "react"]);
+    expect(topicTags(["Senior Engineer", "UI"], 3)).toEqual([]);
+  });
+
+  it("chooses The Muse categories from role titles, and none for unrelated ones", () => {
+    expect(museCategories(["Frontend Developer", "Data Analyst", "Shopify Developer"])).toEqual(["Software Engineering", "Data and Analytics"]);
+    expect(museCategories(["Chef"])).toEqual([]);
+  });
+
+  it("reads Remote OK, skipping its terms notice and keeping the link back to the listing", async () => {
+    const { http } = client({
+      "https://remoteok.com/api": {
+        body: [
+          { legal: "API Terms of Service: Please link back to the URL on Remote OK." },
+          { id: "77", position: "Frontend Developer", company: "Acme", url: "https://remoteOK.com/remote-jobs/77", location: "", date: "2026-10-13T08:00:00+00:00", description: "<p>React</p>", salary_min: 0, salary_max: 0, tags: ["react"] },
+          { id: "78", position: "Shopify Developer", company: "Shop Co", url: "https://remoteOK.com/remote-jobs/78", location: "Ireland", date: "2026-10-12T08:00:00+00:00", salary_min: 60000, salary_max: 80000 },
+        ],
+      },
+    });
+    const { jobs } = await remoteok.discoverJobs(ctx(http, {}, { keywords: [] }));
+    expect(jobs).toHaveLength(2);
+    expect(jobs[0]).toMatchObject({ title: "Frontend Developer", sourceUrl: "https://remoteok.com/remote-jobs/77", workMode: "remote", remoteScope: "worldwide", salaryMin: null });
+    expect(jobs[1]).toMatchObject({ remoteScope: "Ireland", salaryMin: 60000, salaryCurrency: "USD", salaryPeriod: "year" });
+  });
+
+  it("reads the We Work Remotely feed: company and role from the title, HTML from the encoded description", () => {
+    const xml = `<rss><channel><title>We Work Remotely</title><item>
+      <title>Acme: Senior Frontend Engineer</title><region>Anywhere in the World</region><country></country>
+      <category>Front-End Programming</category><type>Full-Time</type>
+      <description>&lt;p&gt;We use &lt;strong&gt;React&lt;/strong&gt;&lt;/p&gt;</description>
+      <pubDate>Wed, 14 Oct 2026 07:31:00 +0000</pubDate>
+      <link>https://weworkremotely.com/remote-jobs/acme-senior-frontend-engineer</link></item>
+      <item><title>Beta: Support Lead</title><region>USA Only</region><link>https://weworkremotely.com/remote-jobs/beta-support</link></item>
+    </channel></rss>`;
+    const raws = parseWeWorkRemotely(xml);
+    expect(raws).toHaveLength(2);
+    expect(raws[0]).toMatchObject({ company: "Acme", title: "Senior Frontend Engineer", remoteScope: "worldwide", employmentType: "Full-Time", externalId: "remote-jobs/acme-senior-frontend-engineer" });
+    expect(raws[0].descriptionHtml).toBe("<p>We use <strong>React</strong></p>");
+    expect(raws[1]).toMatchObject({ company: "Beta", locationText: "Remote (USA Only)", remoteScope: "USA Only" });
   });
 });

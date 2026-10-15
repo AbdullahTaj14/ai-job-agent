@@ -47,6 +47,8 @@ export function searchKeywords(prefs: PreferencesRow, profile: CandidateProfile)
     ...prefs.preferred_roles,
     ...profile.search.alternative_titles.map((t) => t.title),
     facts.headline ?? "",
+    // The skills the resume leads with, so a search also covers jobs titled by technology.
+    ...profile.search.core_keywords.slice(0, 4),
   ]
     .map((s) => s.trim())
     .filter(Boolean);

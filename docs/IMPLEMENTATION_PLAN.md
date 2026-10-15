@@ -37,7 +37,7 @@ Unverified live: the email-confirmation link; Claude models through either provi
 ## Phase 3: Discovery — Done (live-checked read-only)
 
 - [x] Source adapter interface and registry
-- [x] Adapters: Greenhouse, Lever, Ashby, Adzuna, Jooble, Remotive, Arbeitnow, Himalayas, Jobicy, Hacker News hiring thread, company careers page (JSON-LD / embedded board)
+- [x] Adapters: Greenhouse, Lever, Ashby, Adzuna, Jooble, Remotive, Arbeitnow, Himalayas, Jobicy, Remote OK, We Work Remotely, Working Nomads, The Muse, Hacker News hiring thread, company careers page (JSON-LD / embedded board)
 - [x] Built-in feeds on by default for every account; saving preferences starts a search
 - [x] HTTP client: per-host throttling, robots.txt, size and time limits, private-address blocking
 - [x] Normalised job schema; unknown values stay unknown

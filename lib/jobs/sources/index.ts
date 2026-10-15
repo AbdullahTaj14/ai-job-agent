@@ -1,6 +1,7 @@
 import type { JobSourceAdapter, SourceProvider } from "../types";
 import { ashby, greenhouse, lever } from "./ats";
 import { createCareerPageAdapter, detectAtsReference } from "./career-page";
+import { remoteok, themuse, weworkremotely, workingnomads } from "./boards";
 import { adzuna, arbeitnow, himalayas, jobicy, jooble, remotive } from "./feeds";
 import { hnHiring } from "./hn-hiring";
 
@@ -17,6 +18,10 @@ const registry: Record<SourceProvider, JobSourceAdapter> = {
   himalayas,
   jobicy,
   hn_hiring: hnHiring,
+  remoteok,
+  weworkremotely,
+  workingnomads,
+  themuse,
   career_page: createCareerPageAdapter((provider) => ats[provider]),
 };
 
@@ -32,7 +37,19 @@ export function listAdapters(): JobSourceAdapter[] {
  * Sources that need no per-company setup: one toggle each. Every account
  * starts with these switched on (see migration 0006).
  */
-export const GLOBAL_PROVIDERS: SourceProvider[] = ["himalayas", "hn_hiring", "remotive", "jobicy", "arbeitnow", "adzuna", "jooble"];
+export const GLOBAL_PROVIDERS: SourceProvider[] = [
+  "himalayas",
+  "hn_hiring",
+  "remoteok",
+  "weworkremotely",
+  "workingnomads",
+  "remotive",
+  "jobicy",
+  "themuse",
+  "arbeitnow",
+  "adzuna",
+  "jooble",
+];
 
 /**
  * Turns whatever the user pasted (a board URL, a careers page, or a bare

@@ -28,7 +28,7 @@ describe("schema bootstrap", () => {
       "select provider, active from public.job_sources where user_id = $1 order by provider",
       [alice],
     );
-    expect(sources.rows.map((r) => r.provider)).toEqual(["adzuna", "arbeitnow", "himalayas", "hn_hiring", "jobicy", "jooble", "remotive"]);
+    expect(sources.rows.map((r) => r.provider)).toEqual(["adzuna", "arbeitnow", "himalayas", "hn_hiring", "jobicy", "jooble", "remoteok", "remotive", "themuse", "weworkremotely", "workingnomads"]);
     expect(sources.rows.every((r) => r.active)).toBe(true);
     const prefs = await db.query<{ remote_worldwide: boolean }>("select remote_worldwide from public.job_preferences where user_id = $1", [alice]);
     expect(prefs.rows[0].remote_worldwide).toBe(true);

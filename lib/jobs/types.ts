@@ -13,6 +13,10 @@ export const SOURCE_PROVIDERS = [
   "himalayas",
   "jobicy",
   "hn_hiring",
+  "remoteok",
+  "weworkremotely",
+  "workingnomads",
+  "themuse",
   "career_page",
 ] as const;
 export type SourceProvider = (typeof SOURCE_PROVIDERS)[number];
